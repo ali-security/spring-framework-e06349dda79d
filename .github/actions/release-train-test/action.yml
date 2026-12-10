@@ -1,7 +1,22 @@
 name: Test Release
+inputs:
+  test-filter:
+    description: 'Gradle test task selector; empty runs the full suite'
+    required: false
+    default: ''
 runs:
   using: composite
   steps:
+    - name: Seal Test Setup
+      uses: ./.github/actions/seal-test-setup
     - name: Test Release
       shell: bash
-      run:  ./gradlew check
+      run: |
+        if [ -n "${{ inputs.test-filter }}" ]; then
+          ./gradlew ${{ inputs.test-filter }}
+        else
+          ./gradlew check
+        fi
+    - name: Seal Test Report
+      if: ${{ !cancelled() }}
+      uses: ./.github/actions/seal-test-report
